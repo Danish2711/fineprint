@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FinePrint · Read the contract before you sign it</title>
+<meta name="description" content="Paste any contract, lease, job offer, NDA or terms of service. FinePrint flags the clauses that can hurt you — arbitration, auto-renewal, non-compete, IP grab, liability shifts — in plain English with severity.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0e0d12; --bg-2:#181620; --card:#1d1b28; --card-2:#262336;
+    --ink:#ece8f4; --ink-2:#9b95ad; --ink-3:#6a647b;
+    --line:#2e2a40; --line-2:#262336;
+    --brand:#c4a8ff; --brand-2:#d8c2ff; --brand-ink:#1a0f2e;
+    --coral:#ff6b8a; --gold:#f5b955; --mint:#4ade80; --sky:#5eb3f5; --violet:#a78bfa;
+    --ok:#4ade80; --warn:#f5b955; --bad:#ff6b6b; --info:#5eb3f5;
+    --shadow:0 4px 16px -4px rgba(0,0,0,.5), 0 1px 2px rgba(0,0,0,.3);
+    --radius:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Inter",system-ui,sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.6;
+    -webkit-font-smoothing:antialiased; min-height:100vh;
+    background-image:
+      radial-gradient(50rem 50rem at 100% -10%, rgba(196,168,255,.09), transparent 60%),
+      radial-gradient(40rem 40rem at -10% 110%, rgba(255,107,107,.05), transparent 55%);
+  }
+  .wrap{max-width:1180px; margin:0 auto; padding:24px 18px 80px}
+  header.top{display:flex; align-items:center; justify-content:space-between; gap:16px; padding:6px 2px 22px; flex-wrap:wrap}
+  .brand{display:flex; align-items:center; gap:12px}
+  .logo{
+    width:42px; height:42px; border-radius:12px;
+    background:linear-gradient(140deg,#c4a8ff,#d8c2ff);
+    display:grid; place-items:center; color:#1a0f2e; font-weight:900; font-size:18px;
+    box-shadow:0 6px 16px -6px rgba(196,168,255,.55);
+  }
+  .brand h1{font-size:19px; margin:0; letter-spacing:-.02em; font-weight:900}
+  .brand p{margin:1px 0 0; font-size:12.5px; color:var(--ink-2)}
+
+  /* Input */
+  .input-card{
+    background:linear-gradient(160deg,var(--card),var(--card-2));
+    border:1px solid var(--line); border-radius:var(--radius);
+    padding:24px; box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .input-card h2{margin:0 0 6px; font-size:22px; letter-spacing:-.02em}
+  .input-card p.lead{margin:0 0 16px; color:var(--ink-2); font-size:14px; max-width:680px}
+  textarea#contract{
+    width:100%; min-height:240px; padding:14px 16px; border:1px solid var(--line); border-radius:11px;
+    background:var(--bg); color:var(--ink); font-family:"JetBrains Mono",monospace; font-size:13px; line-height:1.6;
+    resize:vertical;
+  }
+  textarea#contract:focus{outline:none; border-color:var(--brand); box-shadow:0 0 0 3px rgba(196,168,255,.15)}
+  .input-actions{display:flex; gap:10px; margin-top:12px; flex-wrap:wrap; align-items:center}
+  .btn{
+    border:1px solid var(--line); background:var(--card); color:var(--ink);
+    padding:10px 16px; border-radius:10px; font-weight:600; font-size:14px; cursor:pointer;
+    font-family:inherit; box-shadow:var(--shadow); transition:transform .08s;
+  }
+  .btn:hover{transform:translateY(-1px)}
+  .btn-primary{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+  .btn-ghost{background:transparent; box-shadow:none}
+  .btn-sm{padding:7px 11px; font-size:12.5px; border-radius:8px}
+  .wordcount{font-size:12px; color:var(--ink-3); margin-inline-start:auto}
+
+  /* Summary */
+  .summary{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:20px; box-shadow:var(--shadow); margin-bottom:20px;
+  }
+  .sum-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:12px}
+  .sum-cell{background:var(--bg-2); border:1px solid var(--line); border-radius:11px; padding:14px 16px; text-align:center}
+  .sum-cell .l{font-size:10.5px; color:var(--ink-2); text-transform:uppercase; letter-spacing:.07em; font-weight:600}
+  .sum-cell .n{font-size:30px; font-weight:900; letter-spacing:-.03em; margin-top:4px; line-height:1}
+  .sum-cell.crit .n{color:var(--bad)} .sum-cell.warn .n{color:var(--warn)} .sum-cell.info .n{color:var(--info)} .sum-cell.ok .n{color:var(--ok)}
+
+  /* Findings */
+  .findings-head{display:flex; justify-content:space-between; align-items:center; margin:0 0 14px; flex-wrap:wrap; gap:10px}
+  .findings-head h3{margin:0; font-size:16px}
+  .filter-row{display:flex; gap:6px; flex-wrap:wrap}
+  .chip{
+    border:1px solid var(--line); background:var(--card); color:var(--ink-2);
+    padding:5px 11px; border-radius:999px; font-size:12px; font-weight:600; cursor:pointer; font-family:inherit;
+  }
+  .chip.active{background:var(--brand); border-color:var(--brand); color:var(--brand-ink)}
+
+  .finding{
+    background:var(--card); border:1px solid var(--line); border-radius:var(--radius);
+    padding:0; box-shadow:var(--shadow); margin-bottom:12px; overflow:hidden;
+    border-inline-start:4px solid var(--ink-3);
+  }
+  .finding.crit{border-inline-start-color:var(--bad)}
+  .finding.warn{border-inline-start-color:var(--warn)}
+  .finding.info{border-inline-start-color:var(--info)}
+  .finding.ok{border-inline-start-color:var(--ok)}
+  .finding-head{display:flex; align-items:flex-start; gap:12px; padding:16px 18px; cursor:pointer}
+  .finding-head:hover{background:rgba(255,255,255,.02)}
+  .sev{
+    flex-shrink:0; width:30px; height:30px; border-radius:8px; display:grid; place-items:center;
+    font-weight:800; font-size:13px;
+  }
+  .sev.crit{background:rgba(255,107,107,.18); color:var(--bad)}
+  .sev.warn{background:rgba(245,185,85,.18); color:var(--warn)}
+  .sev.info{background:rgba(94,179,245,.18); color:var(--info)}
+  .sev.ok{background:rgba(74,222,128,.18); color:var(--ok)}
+  .finding-body{flex:1; min-width:0}
+  .finding-title{font-weight:700; font-size:14.5px; line-height:1.3}
+  .finding-tag{display:inline-block; font-size:10.5px; font-weight:700; padding:2px 7px; border-radius:5px; background:var(--bg-2); color:var(--ink-2); margin-inline-start:6px; text-transform:uppercase; letter-spacing:.04em}
+  .finding-summary{font-size:13px; color:var(--ink-2); margin-top:4px; line-height:1.5}
+  .finding-chev{color:var(--ink-3); margin-inline-start:auto; flex-shrink:0; font-size:14px}
+  .finding-detail{display:none; padding:0 18px 18px 60px; border-top:1px solid var(--line-2); margin-top:0; padding-top:14px}
+  .finding.open .finding-detail{display:block}
+  .finding.open .finding-chev{transform:rotate(90deg)}
+  .quote{
+    background:var(--bg); border:1px solid var(--line); border-radius:9px; padding:10px 13px;
+    font-family:"JetBrains Mono",monospace; font-size:12.5px; color:var(--ink-2); margin:10px 0;
+    border-inline-start:3px solid var(--brand); white-space:pre-wrap; word-break:break-word;
+    max-height:200px; overflow:auto;
+  }
+  .plain{font-size:13.5px; line-height:1.6; color:var(--ink)}
+  .plain strong{color:var(--brand-2)}
+  .actions-list{margin-top:10px; padding-inline-start:18px; font-size:13px; color:var(--ink-2)}
+  .actions-list li{margin-bottom:4px}
+
+  /* Empty */
+  .empty-state{text-align:center; padding:60px 20px; color:var(--ink-3)}
+  .empty-state .em{font-size:46px; margin-bottom:8px}
+
+  /* Disclaimer */
+  .disclaimer{
+    background:rgba(245,185,85,.06); border:1px solid rgba(245,185,85,.2); border-radius:10px;
+    padding:12px 14px; font-size:12px; color:var(--ink-2); margin-top:14px; line-height:1.55;
+  }
+  .disclaimer strong{color:var(--gold)}
+
+  /* Toast */
+  .toast{position:fixed; bottom:24px; left:50%; transform:translateX(-50%) translateY(20px); background:var(--brand); color:var(--brand-ink); padding:11px 18px; border-radius:11px; font-size:13.5px; font-weight:600; box-shadow:0 12px 30px -8px rgba(0,0,0,.5); opacity:0; transition:all .25s; z-index:100; pointer-events:none}
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0)}
+
+  footer{margin-top:40px; text-align:center; color:var(--ink-3); font-size:12.5px; line-height:1.6}
+  footer a{color:var(--brand-2); text-decoration:none}
+
+  @media(max-width:560px){
+    .input-card h2{font-size:19px}
+    textarea#contract{font-size:12px}
+    .finding-detail{padding-inline-start:18px}
+  }
+  @media(prefers-reduced-motion:reduce){*{transition:none !important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">§</div>
+      <div>
+        <h1>FinePrint</h1>
+        <p>Read the contract before you sign it</p>
+      </div>
+    </div>
+  </header>
+
+  <section class="input-card">
+    <h2>Paste any contract. Find out what's hiding in it.</h2>
+    <p class="lead">Job offer, apartment lease, SaaS terms, NDA, freelancer agreement, gym membership, car loan — paste the text and FinePrint flags the clauses that can hurt you. It runs locally in your browser. Nothing is uploaded.</p>
+    <textarea id="contract" placeholder="Paste the full contract text here...&#10;&#10;Tip: paste as much as you can — the more context, the better the flags."></textarea>
+    <div class="input-actions">
+      <button class="btn btn-primary" id="scanBtn" type="button">Scan for red flags</button>
+      <button class="btn btn-ghost" id="clearBtn" type="button">Clear</button>
+      <button class="btn btn-ghost" id="sampleBtn" type="button">Try a sample NDA</button>
+      <span class="wordcount" id="wordcount">0 words</span>
+    </div>
+    <div class="disclaimer">
+      <strong>This is not legal advice.</strong> FinePrint is a rule-based pattern scanner that highlights clauses worth questioning. It cannot replace a lawyer for anything high-stakes. Always verify flagged issues with a licensed attorney in your jurisdiction before signing.
+    </div>
+  </section>
+
+  <section id="results" style="display:none">
+    <div class="summary">
+      <div class="sum-grid" id="sumGrid"></div>
+    </div>
+
+    <div class="findings-head">
+      <h3 id="findingsTitle">Findings</h3>
+      <div class="filter-row" id="filters">
+        <button class="chip active" data-f="all">All</button>
+        <button class="chip" data-f="crit">Critical</button>
+        <button class="chip" data-f="warn">Warning</button>
+        <button class="chip" data-f="info">Info</button>
+      </div>
+    </div>
+
+    <div id="findings"></div>
+  </section>
+
+  <div class="empty-state" id="emptyState">
+    <div class="em">📄</div>
+    <div style="font-size:16px; font-weight:600; color:var(--ink-2)">No contract scanned yet</div>
+    <p style="margin-top:6px; font-size:13px">Paste your text above, or tap "Try a sample NDA" to see what FinePrint catches.</p>
+  </div>
+
+  <footer>
+    <p>100% local — your contract never leaves your browser. No backend, no AI API calls, no logging.</p>
+    <p style="margin-top:6px">Rule library covers 14 common red-flag categories. <a href="https://www.ftc.gov/legal-library/blogs/competition-matters/non-competes-finally-banned-heres-what-you-need-know" target="_blank" rel="noopener">FTC non-compete ban reference</a></p>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ===== Rule library =====
+   Each rule: id, label, category, severity (crit|warn|info|ok),
+   patterns (array of RegExp), summary, plainEnglish (HTML), actions (array of strings).
+   Patterns are matched case-insensitively against the contract text.
+*/
+const RULES = [
+  {
+    id:"arbitration", label:"Forced arbitration / class-action waiver", category:"Dispute resolution",
+    severity:"crit",
+    patterns:[
+      /binding arbitration/i, /mandatory arbitration/i, /arbitration agreement/i,
+      /waive\s+(?:any\s+)?right\s+to\s+(?:a\s+)?(?:jury|court|trial)/i,
+      /class\s+action\s+waiver/i, /no\s+class\s+action/i, /individual\s+basis\s+only/i,
+      /disputes?\s+shall\s+be\s+resolved\s+by\s+arbitration/i,
+      /AAA\s+rules|american\s+arbitration\s+association/i,
+    ],
+    summary:"You give up your right to sue in court and join class actions. Disputes go to a private arbitrator picked (and often paid) by the company.",
+    plainEnglish:"<strong>Forced arbitration</strong> means if the company wrongs you — even systematically, even to thousands of customers — you cannot take them to court. You go to a private arbitrator, alone, with the company choosing the arbitration firm. Class actions are usually waived too, which removes the only realistic enforcement mechanism for small-but-systemic harms.<br><br>Many US states still enforce these. <strong>You can often opt out</strong> within 30–60 days of signing — look for an opt-out clause.",
+    actions:[
+      "Search the document for an 'opt-out' or 'opt out of arbitration' clause — there often is one.",
+      "If opt-out exists: send a certified letter or email within the deadline (usually 30–60 days).",
+      "If no opt-out: weigh whether you really want to sign. Some employers (notably in CA) are barred from forcing arbitration for certain claims.",
+      "Note: many consumer arbitrations now have no filing fee for the consumer — but the asymmetry of company-chosen arbitrators persists.",
+    ],
+  },
+  {
+    id:"autorenew", label:"Automatic renewal clause", category:"Term & termination",
+    severity:"warn",
+    patterns:[
+      /automatically\s+renew/i, /auto-?renew/i, /automatically\s+extend/i,
+      /shall\s+renew\s+for\s+(?:additional|successive)\s+(?:one[- ]year|term)/i,
+      /unless\s+(?:either\s+party|you|tenant|subscriber)\s+(?:provides?\s+)?(?:written\s+)?notice/i,
+      /cancel\s+(?:at\s+least\s+)?\d+\s+days?\s+(?:before|prior\s+to)/i,
+      /notice\s+of\s+non-?renewal/i,
+    ],
+    summary:"The contract renews itself unless you cancel in a specific window. Miss the window and you're locked in for another term.",
+    plainEnglish:"Auto-renewal is the most common money trap in leases, subscriptions, and gym memberships. The clause typically requires <strong>written notice 30–90 days before the renewal date</strong> — and 'written' often means certified mail, not email.<br><br>The renewal date is often NOT your original signing anniversary — it can be the contract's 'effective date' or a fiscal date the company picks.",
+    actions:[
+      "Find the exact renewal date and the exact notice window (e.g. '60 days before March 1').",
+      "Put TWO calendar reminders: one 2 weeks before the notice deadline, one on the deadline itself.",
+      "Confirm what counts as 'written notice' — certified mail, registered email, or a portal form.",
+      "Send the notice and KEEP the receipt/screenshot. Companies routinely 'lose' cancellation notices.",
+    ],
+  },
+  {
+    id:"noncompete", label:"Non-compete clause", category:"Post-termination",
+    severity:"crit",
+    patterns:[
+      /non[- ]?compete/i, /covenant\s+not\s+to\s+compete/i, /restraint\s+of\s+trade/i,
+      /shall\s+not\s+(?:directly\s+or\s+indirectly\s+)?(?:engage|work|be\s+employed)/i,
+      /competing\s+business/i, /within\s+\d+\s+(?:miles|kilomet)/i,
+      /for\s+a\s+period\s+of\s+\d+\s+years?\s+following/i,
+    ],
+    summary:"Restricts where you can work after leaving. The FTC banned most US non-competes in 2024, but many contracts still include them and many workers still believe they're enforceable.",
+    plainEnglish:"A non-compete says you can't work for a competitor (or start your own) for some period after you leave. <strong>The FTC's 2024 rule banned most US worker non-competes</strong>, but enforcement is contested in court and many contracts still contain them as a chilling effect.<br><br>Even where technically unenforceable, signing one means you may need to <strong>hire a lawyer to actually exercise your freedom</strong>. California, North Dakota, and Oklahoma have always banned them.",
+    actions:[
+      "Note the geographic scope, time period, and scope of 'competing' — that's what you'd be arguing about.",
+      "If US-based: cite the FTC's Non-Compete Clause Rule (effective Sept 4, 2024) — most workers are now exempt.",
+      "If senior exec (>$151k/yr) or in a sale-of-business context: the FTC ban doesn't apply to you.",
+      "Ask the employer to strike the clause or narrow it. Many will, especially for non-exec roles.",
+      "Outside the US: enforceability varies wildly by country and even by state/province. UK caps are 6 months in most cases.",
+    ],
+  },
+  {
+    id:"nonsolicit", label:"Non-solicitation (customers / employees)", category:"Post-termination",
+    severity:"warn",
+    patterns:[
+      /non[- ]?solicit/i, /shall\s+not\s+solicit/i, /solicit\s+(?:any\s+)?(?:customer|client|employee)/i,
+      /poach/i, /hire\s+away/i, /induce\s+to\s+terminate/i,
+    ],
+    summary:"You can't poach the company's customers or employees after you leave. Narrower than a non-compete but still restricts your next move.",
+    plainEnglish:"Non-solicitation is the gentler cousin of non-compete: it doesn't ban you from working for a competitor, but bans you from <strong>actively reaching out</strong> to your former customers or colleagues.<br><br>The word 'actively' matters — if a customer comes to you unsolicited, you're usually fine. But cold outreach, even via LinkedIn, can trigger it.",
+    actions:[
+      "Check whether it covers customers, employees, or both.",
+      "Look for the duration — 6–12 months is typical; longer is aggressive.",
+      "Note the definition of 'solicit' — some clauses are so broad they effectively bar any contact.",
+      "If you're going to a competitor: get a written list of which customers are 'off-limits' before you sign.",
+    ],
+  },
+  {
+    id:"ipassignment", label:"Broad IP assignment", category:"Intellectual property",
+    severity:"warn",
+    patterns:[
+      /work\s+made\s+for\s+hire/i, /work\s+for\s+hire/i, /all\s+(?:right\s+and\s+)?title\s+and\s+interest/i,
+      /assign\s+(?:to\s+(?:the\s+)?(?:company|employer))\s+all\s+(?:right|interest|title)/i,
+      /inventions?\s+(?:shall\s+)?(?:belong|assigned)\s+to/i,
+      /whether\s+or\s+not\s+(?:developed|created|conceived)\s+(?:during|in\s+connection\s+with)/i,
+      /all\s+(?:inventions|works|materials|developments)\s+(?:created|developed|authored)/i,
+      /pre[- ]?existing\s+works?\s+excluded/i,
+    ],
+    summary:"Everything you create — even outside work hours — may become the company's property. Watch for missing carve-outs for pre-existing and outside work.",
+    plainEnglish:"IP assignment clauses grab ownership of what you create. The dangerous version says <strong>'all inventions, whether or not developed during work hours'</strong> — meaning your side project, your weekend open-source contribution, your unpublished novel could all be claimed.<br><br>California, Delaware, Illinois, Kansas, Minnesota, North Carolina, Utah, Washington, and others have laws protecting outside inventions made without company equipment — but only if you list them in an exclusion schedule.",
+    actions:[
+      "Look for an 'Excluded Inventions' or 'Prior Inventions' schedule — list EVERY existing project there.",
+      "If the clause covers 'all works whether or not during work hours': push back hard, or demand an explicit carve-out for projects done on your own time, equipment, and unrelated to the business.",
+      "Never sign an IP assignment that claims pre-existing work unless that work is genuinely theirs already.",
+      "Get any side-project carve-out in writing — verbal 'don't worry about it' is worthless.",
+    ],
+  },
+  {
+    id:"indefinite", label:"Indefinite term / terminable at will", category:"Term & termination",
+    severity:"info",
+    patterns:[
+      /terminable\s+at\s+(?:any\s+)?time/i, /at[- ]will/i, /either\s+party\s+may\s+terminate/i,
+      /indefinite\s+term/i, /until\s+terminated\s+by\s+either\s+party/i,
+      /thirty\s+\(\s*30\s*\)\s+days?\s+(?:written\s+)?notice/i,
+    ],
+    summary:"Either side can end the deal with short notice. There's no guaranteed term. Fine in employment, riskier in supplier/freelance contracts where you've sunk setup costs.",
+    plainEnglish:"'At-will' or 'terminable on X days notice' means <strong>there's no guaranteed term</strong>. The other side can walk away with a month's notice, leaving you with nothing.<br><br>For employment this is normal (US at-will doctrine). For freelancers, suppliers, or leases it's a real risk — if you've invested in onboarding or inventory, you want a minimum term (e.g. '12 months, then month-to-month').",
+    actions:[
+      "Note the notice period — 30 days is standard, 7 days is aggressive.",
+      "If you're the supplier/freelancer: negotiate a minimum term so your setup costs amortize.",
+      "If you're the customer/employer: shorter notice is better for you.",
+    ],
+  },
+  {
+    id:"liability", label:"Liability shift / indemnity", category:"Liability",
+    severity:"crit",
+    patterns:[
+      /indemnif(y|ies|ied)\s+(?:and\s+hold\s+harmless\s+)?(?:the\s+)?(?:company|employer|landlord)/i,
+      /hold\s+harmless/i, /shall\s+indemnify/i,
+      /limitation\s+of\s+liability/i, /in\s+no\s+event\s+shall\s+(?:the\s+)?(?:company|provider)/i,
+      /consequential\s+damages?\s+(?:are\s+)?excluded/i,
+      /liability\s+(?:shall\s+)?(?:not\s+)?exceed/i, /aggregate\s+liability/i,
+    ],
+    summary:"You cover the other side's losses, while their liability to you is capped (often at the fees you paid). This asymmetry is the whole game.",
+    plainEnglish:"Two clauses usually appear together: <strong>you indemnify them</strong> (you pay their legal costs if anyone sues them over your actions) and <strong>they cap their liability to you</strong> (often at 'fees paid in the last 12 months' — meaning if a $50k contract causes $5M of damage, you get $50k back).<br><br>This is where most B2B contract disputes live. Read both directions carefully.",
+    actions:[
+      "Find the indemnity clause — which direction does it run? Mutual is fine; one-sided to you is risky.",
+      "Find the liability cap — what's the ceiling? 'Fees paid in last 12 months' is standard; 'no cap' is rare and good.",
+      "Look for carve-outs from the cap — typically fraud, gross negligence, IP infringement, confidentiality breaches should be UNCAPPED.",
+      "If you're the one paying: make sure your indemnity excludes things outside your control (third-party IP you didn't know about, force majeure, the company's own negligence).",
+    ],
+  },
+  {
+    id:"confidentiality", label:"Confidentiality / NDA", category:"Confidentiality",
+    severity:"info",
+    patterns:[
+      /confidential\s+information/i, /non[- ]?disclosure/i, /\bNDA\b/i,
+      /proprietary\s+information/i, /trade\s+secrets/i,
+      /shall\s+not\s+disclose/i, /maintain\s+(?:in\s+)?strict\s+confidence/i,
+      /survive\s+(?:the\s+)?termination/i,
+    ],
+    summary:"You can't share their secrets. Standard, but check the duration and what counts as 'confidential' — vague definitions are a trap.",
+    plainEnglish:"NDAs are normal and largely fine, but two things matter:<br><br>1. <strong>Duration.</strong> 'Survives termination' with no end date is unusually broad — trade secrets can be indefinite, but general business info should expire in 2–5 years.<br><br>2. <strong>Definition of 'confidential'.</strong> Watch for clauses that mark EVERYTHING as confidential with no carve-out for things you already knew, things that became public, or things you independently developed.",
+    actions:[
+      "Note the survival period — indefinite is too long for anything but trade secrets.",
+      "Confirm carve-outs exist: information you knew before, public information, info you independently developed, info legally received from a third party.",
+      "Check the return/destroy obligation — make sure you can actually comply.",
+    ],
+  },
+  {
+    id:"governing", label:"Governing law / forum selection", category:"Dispute resolution",
+    severity:"warn",
+    patterns:[
+      /governed\s+by\s+the\s+laws\s+of/i, /governing\s+law/i,
+      /venue\s+shall\s+be\s+in/i, /exclusive\s+jurisdiction/i, /courts\s+of\s+_/i,
+      /forum/i, /submitted\s+to\s+the\s+(?:exclusive\s+)?jurisdiction/i,
+      /state\s+of\s+\w+/i, /province\s+of\s+\w+/i,
+    ],
+    summary:"Disputes must be fought in a specific court, under a specific state/country's law. Often chosen to favor the company.",
+    plainEnglish:"A forum-selection clause says <strong>you can only sue (or be sued) in a specific court</strong> — often a state or country that's convenient for the company and inconvenient for you.<br><br>Combined with arbitration, this can mean: if the company wrongs you, you have to fly to Delaware (or Singapore, or wherever) to fight them in front of their chosen arbitrator. For most consumers this is a de facto waiver of any claim too small to justify the trip.",
+    actions:[
+      "Note the chosen jurisdiction — is it convenient for you or only for them?",
+      "If it's a remote state/country for you: factor in the practical cost of ever enforcing your rights.",
+      "For consumer contracts in the EU/UK: unfair forum-selection clauses are often unenforceable.",
+      "For US consumer contracts: many states will still enforce them, unfortunately.",
+    ],
+  },
+  {
+    id:"fees", label:"Hidden / automatic fee increases", category:"Money",
+    severity:"warn",
+    patterns:[
+      /fee\s+(?:shall\s+)?(?:be\s+)?(?:subject\s+to\s+)?(?:annual\s+)?increase/i,
+      /CPI|consumer\s+price\s+index/i, /inflation/i, /prevailing\s+market\s+rate/i,
+      /reasonable\s+costs?\s+of\s+collection/i, /attorney'?s?\s+fees?\s+(?:and\s+)?costs?/i,
+      /late\s+fee\s+of/i, /returned\s+(?:payment|check)\s+fee/i,
+      /convenience\s+fee/i, /processing\s+fee/i,
+    ],
+    summary:"Fees that go up automatically, plus extra charges on defaults. Watch especially for CPI-linked or 'market rate' bumps you can't predict.",
+    plainEnglish:"Two fee traps to watch:<br><br>1. <strong>Automatic fee increases</strong> tied to CPI, inflation, or 'prevailing market rates'. A lease that goes up 3–5% per year compounds fast — over 5 years a $2000/mo rent becomes $2300–$2500/mo.<br><br>2. <strong>Cost-on-default clauses</strong> — if you're late, you pay their 'reasonable collection costs' and 'attorneys' fees'. 'Reasonable' is undefined; it can be the full amount owed.",
+    actions:[
+      "Find any CPI/inflation/market-rate escalator — model it out 3–5 years so you see the real cost.",
+      "Cap the annual increase in negotiation (e.g. 'maximum 3% per year').",
+      "For default fees: demand a specific dollar cap rather than 'reasonable costs'.",
+      "Note: in many jurisdictions, attorney-fee clauses are mutual by default — if you win, they pay yours.",
+    ],
+  },
+  {
+    id:"termination", label:"Termination for convenience", category:"Term & termination",
+    severity:"warn",
+    patterns:[
+      /terminate\s+for\s+convenience/i, /without\s+cause/i, /for\s+any\s+reason\s+or\s+no\s+reason/i,
+      /either\s+party\s+may\s+terminate\s+this\s+agreement\s+at\s+any\s+time/i,
+    ],
+    summary:"Either side can walk away for any reason (or no reason) on short notice. Symmetric is fair; one-sided favors the company.",
+    plainEnglish:"'Termination for convenience' means the other side can end the deal whenever they want, even if you've done nothing wrong. <br><br>If it's mutual, that's reasonable. If it's <strong>only the company's right</strong> — they can fire you for any reason but you're locked in — that's a one-sided trap. Watch for this in supplier and freelance contracts where you've invested in onboarding.",
+    actions:[
+      "Check whether the right is mutual or one-sided.",
+      "If you've made setup investments: demand a minimum term before convenience termination kicks in.",
+      "For employment: at-will is the default in most US states; you're not getting rid of this. Negotiate severance instead.",
+    ],
+  },
+  {
+    id:"data", label:"Data usage / privacy grant", category:"Privacy",
+    severity:"info",
+    patterns:[
+      /irrevoc(?:able|ably)\s+(?:royalty[- ]free\s+)?(?:worldwide\s+)?licen[sc]e/i,
+      /perpetual/i, / sublicensable/i, /use\s+(?:your\s+)?(?:content|data|information)\s+for\s+/i,
+      /aggregate(?:d)?\s+(?:and\s+)?anonymized/i, /sell\s+(?:to\s+)?third\s+part(?:y|ies)/i,
+      /share\s+(?:with\s+)?(?:our\s+)?partners/i, /behavioral/i, /targeted\s+advertising/i,
+    ],
+    summary:"You're granting a broad license to your data/content — sometimes perpetual, worldwide, irrevocable, and sublicensable. Check whether they can sell it.",
+    plainEnglish:"The dangerous phrase is <strong>'perpetual, irrevocable, worldwide, royalty-free, sublicensable license'</strong>. That means: forever, everywhere, free, and they can hand it to anyone.<br><br>Most consumer services need some of this to function (they have to host your photos). The questions are: (a) can they sell it? (b) can they use it for advertising? (c) can you delete it?",
+    actions:[
+      "Note whether the license is perpetual or terminates when you delete your account.",
+      "Check if 'sublicensable' — if yes, they can share with partners, advertisers, or acquirers.",
+      "Look for a deletion right — and whether deletion actually deletes or just hides.",
+      "EU/UK residents: GDPR gives you deletion and portability rights regardless of contract language.",
+    ],
+  },
+  {
+    id:"modification", label:"Unilateral modification right", category:"Term & termination",
+    severity:"warn",
+    patterns:[
+      /reserve\s+the\s+right\s+to\s+(?:modify|change|amend|update)/i,
+      /may\s+(?:modify|amend|update|change)\s+(?:these|this)\s+(?:terms?|agreement)/i,
+      /any\s+changes?\s+(?:shall\s+)?(?:be\s+)?effective\s+(?:immediately|upon\s+posting)/i,
+      /continued\s+use\s+(?:shall\s+)?constitutes?\s+(?:your\s+)?acceptance/i,
+    ],
+    summary:"They can change the contract unilaterally, often just by posting an update. Your continued use = acceptance.",
+    plainEnglish:"'We may update these terms at any time; continued use constitutes acceptance' is the most user-hostile clause in modern contracts. It means <strong>the document you're reading now isn't really the contract</strong> — they can rewrite it tomorrow and you're deemed to have agreed.<br><br>This is now standard in SaaS, but it's worth knowing what you're signing. Some jurisdictions (EU, UK, parts of Australia) require actual notice for material changes.",
+    actions:[
+      "Note whether they promise notice of changes, or just post them.",
+      "If the contract is for a paid service: negotiate 'material changes require 30 days notice and you may cancel without penalty'.",
+      "Check your email spam folder quarterly for any 'we're updating our terms' notices from services you care about.",
+    ],
+  },
+  {
+    id:"deposit", label:"Deposit / forfeiture clauses", category:"Money",
+    severity:"warn",
+    patterns:[
+      /security\s+deposit/i, /non[- ]?refundable/i, /forfeiture/i, /forfeit/i,
+      /shall\s+be\s+(?:deemed\s+)?forfeited/i, /liquidated\s+damages/i,
+      /early\s+termination\s+fee\s+of/i, /reletting\s+fee/i,
+    ],
+    summary:"Money you put up front that you might not get back. Watch 'non-refundable' and 'liquidated damages' — the latter can be far more than the actual loss.",
+    plainEnglish:"Two things to check:<br><br>1. <strong>Non-refundable deposits</strong> — fine for application fees (small), bad for security deposits (you want those back if you don't damage anything).<br><br>2. <strong>Liquidated damages</strong> — a pre-agreed amount you pay if you break the contract. Legal only if it's a reasonable estimate of actual loss, not a penalty. A $5000 LD clause on a $1000/mo lease is almost certainly an unenforceable penalty — but you'd have to fight it in court.",
+    actions:[
+      "Distinguish deposits (refundable) from fees (not) — wording matters.",
+      "For liquidated damages: compare the LD amount to the typical actual loss. If 3x+ higher, it's likely an unenforceable penalty.",
+      "Forfeiture clauses often have a 'mitigation' requirement — they have to try to relet/recover, not just pocket your money.",
+      "Document everything at move-in / start — photos, condition reports. The deposit fight happens at the end.",
+    ],
+  },
+];
+
+/* ===== Sample contract (a nasty NDA + employment hybrid) ===== */
+const SAMPLE = `MUTUAL NON-DISCLOSURE AND EMPLOYMENT AGREEMENT
+
+This Agreement is entered into between XYZ Corp ("Company") and the undersigned ("You").
+
+1. CONFIDENTIALITY. You agree that all Confidential Information, including but not limited to trade secrets, proprietary information, customer lists, and business strategies, shall be maintained in strict confidence and shall not be disclosed to any third party. This obligation shall survive termination of this Agreement indefinitely.
+
+2. INTELLECTUAL PROPERTY. You hereby assign to the Company all right, title, and interest in and to all inventions, works of authorship, and developments, whether or not developed during work hours or using Company equipment, conceived or reduced to practice during your employment. All such works shall be considered works made for hire.
+
+3. NON-COMPETE. For a period of two (2) years following the termination of your employment, you shall not, directly or indirectly, engage in any competing business within fifty (50) miles of any Company office. You shall not solicit any customer or employee of the Company for twelve (12) months following termination.
+
+4. ARBITRATION. Any disputes arising under this Agreement shall be resolved by binding arbitration administered by the American Arbitration Association under its commercial rules. YOU WAIVE ANY RIGHT TO A TRIAL BY JURY AND ANY RIGHT TO PARTICIPATE IN A CLASS ACTION. Judgment on the award may be entered in any court having jurisdiction. The arbitration shall take place in Wilmington, Delaware.
+
+5. GOVERNING LAW. This Agreement shall be governed by the laws of the State of Delaware, without regard to conflict of laws principles. Exclusive venue for any dispute shall be in the state or federal courts located in Wilmington, Delaware.
+
+6. TERM AND TERMINATION. This Agreement is for an indefinite term and may be terminated by either party at any time, with or without cause, upon thirty (30) days written notice. Upon termination, all Confidential Information in your possession shall be returned or destroyed.
+
+7. INDEMNIFICATION. You agree to indemnify and hold harmless the Company from any claims, damages, or expenses arising from your acts or omissions. In no event shall the Company's liability to you exceed the fees paid to you in the twelve (12) months preceding the claim. Consequential and indirect damages are excluded.
+
+8. FEES. The Company reserves the right to modify compensation terms at any time. Any changes shall be effective immediately upon written notice. Late payments shall be subject to a fee of 5% per month plus the Company's reasonable collection costs and attorney's fees.
+
+9. MODIFICATIONS. The Company may amend this Agreement at any time. Any changes shall be effective immediately upon posting to the Company intranet. Your continued employment constitutes acceptance of any such changes.
+
+10. ENTIRE AGREEMENT. This Agreement constitutes the entire agreement between the parties and supersedes all prior agreements.`;
+
+/* ===== Scanner ===== */
+function scan(text){
+  const findings=[];
+  RULES.forEach(rule=>{
+    const matches=[];
+    rule.patterns.forEach(p=>{
+      // reset lastIndex for any accidentally-sticky regexes
+      p.lastIndex=0;
+      const m=p.exec(text);
+      if(m){matches.push({pattern:p, match:m});}
+    });
+    if(matches.length>0){
+      // extract best quote: the longest matching snippet with ~100 chars context
+      const best=matches.sort((a,b)=>b.match[0].length-a.match[0].length)[0];
+      const idx=best.match.index;
+      const start=Math.max(0, idx-80);
+      const end=Math.min(text.length, idx+best.match[0].length+120);
+      let quote=text.slice(start,end).replace(/\s+/g," ").trim();
+      if(start>0) quote="…"+quote;
+      if(end<text.length) quote=quote+"…";
+      findings.push({
+        rule,
+        count:matches.length,
+        quote,
+        matchedPhrase:best.match[0],
+      });
+    }
+  });
+  return findings;
+}
+
+/* ===== Render ===== */
+let lastFindings=[];
+let filter="all";
+
+function render(){
+  const text=document.getElementById("contract").value;
+  document.getElementById("wordcount").textContent=text.trim().split(/\s+/).filter(Boolean).length+" words";
+  if(!text.trim()){
+    document.getElementById("results").style.display="none";
+    document.getElementById("emptyState").style.display="block";
+    return;
+  }
+  lastFindings=scan(text);
+  document.getElementById("results").style.display="block";
+  document.getElementById("emptyState").style.display="none";
+
+  // summary
+  const counts={crit:0, warn:0, info:0, ok:0};
+  lastFindings.forEach(f=>counts[f.rule.severity]++);
+  const grid=document.getElementById("sumGrid");
+  grid.innerHTML="";
+  [
+    ["Critical", counts.crit, "crit"],
+    ["Warnings", counts.warn, "warn"],
+    ["Info", counts.info, "info"],
+    ["Total flags", lastFindings.length, "ok"],
+  ].forEach(([label,n,cls])=>{
+    const div=document.createElement("div");
+    div.className="sum-cell "+cls;
+    div.innerHTML=`<div class="l">${label}</div><div class="n">${n}</div>`;
+    grid.appendChild(div);
+  });
+
+  // findings
+  const list=document.getElementById("findings");
+  list.innerHTML="";
+  const filtered = filter==="all" ? lastFindings : lastFindings.filter(f=>f.rule.severity===filter);
+  document.getElementById("findingsTitle").textContent = filtered.length===0 ? "No findings" : `${filtered.length} finding${filtered.length===1?"":"s"}`;
+
+  if(filtered.length===0){
+    list.innerHTML=`<div style="text-align:center; padding:30px; color:var(--ink-3); font-size:13px">${filter==="all"?"No red flags detected. Either this is a clean contract, or it's too short to evaluate — try pasting more of it.":"No findings at this severity level."}</div>`;
+    return;
+  }
+
+  // sort by severity: crit, warn, info, ok
+  const sevOrder={crit:0, warn:1, info:2, ok:3};
+  filtered.sort((a,b)=>sevOrder[a.rule.severity]-sevOrder[b.rule.severity]);
+
+  filtered.forEach((f,i)=>{
+    const sevLabel={crit:"!", warn:"▲", info:"i", ok:"✓"}[f.rule.severity];
+    const sevName={crit:"Critical", warn:"Warning", info:"Info", ok:"OK"}[f.rule.severity];
+    const div=document.createElement("div");
+    div.className="finding "+f.rule.severity;
+    div.innerHTML=`
+      <div class="finding-head">
+        <div class="sev ${f.rule.severity}">${sevLabel}</div>
+        <div class="finding-body">
+          <div class="finding-title">${f.rule.label} <span class="finding-tag">${sevName}</span></div>
+          <div class="finding-summary">${f.rule.summary}</div>
+        </div>
+        <div class="finding-chev">›</div>
+      </div>
+      <div class="finding-detail">
+        <div class="plain">${f.rule.plainEnglish}</div>
+        <div style="font-size:11px; color:var(--ink-3); margin-top:10px; text-transform:uppercase; letter-spacing:.06em; font-weight:600">Matched text${f.count>1?` (${f.count} occurrences)`:''}</div>
+        <div class="quote">${escapeHtml(f.quote)}</div>
+        <div style="font-size:11px; color:var(--ink-3); margin-top:10px; text-transform:uppercase; letter-spacing:.06em; font-weight:600">What to do</div>
+        <ul class="actions-list">${f.rule.actions.map(a=>`<li>${a}</li>`).join("")}</ul>
+      </div>
+    `;
+    div.querySelector(".finding-head").addEventListener("click",()=>div.classList.toggle("open"));
+    list.appendChild(div);
+  });
+}
+
+function escapeHtml(s){return (s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+
+/* Wiring */
+document.getElementById("scanBtn").addEventListener("click",()=>{
+  render();
+  toast(lastFindings.length===0 ? "Scan complete — no flags" : `Scan complete — ${lastFindings.length} flag${lastFindings.length===1?"":"s"} found`);
+  document.getElementById("results").scrollIntoView({behavior:"smooth", block:"start"});
+});
+document.getElementById("clearBtn").addEventListener("click",()=>{
+  document.getElementById("contract").value="";
+  render();
+});
+document.getElementById("sampleBtn").addEventListener("click",()=>{
+  document.getElementById("contract").value=SAMPLE;
+  render();
+  toast("Sample NDA loaded — tap 'Scan' to see what's hiding in it");
+});
+document.getElementById("contract").addEventListener("input",()=>{
+  const text=document.getElementById("contract").value;
+  document.getElementById("wordcount").textContent=text.trim().split(/\s+/).filter(Boolean).length+" words";
+});
+document.querySelectorAll("#filters .chip").forEach(c=>{
+  c.addEventListener("click",()=>{
+    filter=c.dataset.f;
+    document.querySelectorAll("#filters .chip").forEach(x=>x.classList.toggle("active",x===c));
+    render();
+  });
+});
+
+/* Toast */
+let toastTimer;
+function toast(msg){
+  const el=document.getElementById("toast");
+  el.textContent=msg; el.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(()=>el.classList.remove("show"),2400);
+}
+
+/* Init */
+render();
+</script>
+</body>
+</html>
